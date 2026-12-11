@@ -379,7 +379,8 @@ export function Testimonials() {
 }
 
 /* ---------------- Contact / CTA ---------------- */
-const BOOKING_ENDPOINT = 'https://formsubmit.co/ajax/info@ortechion.com';
+// FormSubmit form ID for info@ortechion.com (keeps the plain address out of the page code)
+const BOOKING_ENDPOINT = 'https://formsubmit.co/ajax/9190090370dd64d0a11cff41da427b76';
 
 export function Contact() {
   const [sent, setSent] = useState(false);
