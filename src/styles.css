@@ -329,6 +329,8 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { padding: 7px 14px; border-radius: 999px; font-size: 0.82rem; border: 1px solid var(--border-strong); color: var(--muted); transition: all 0.25s; }
 .chip.on { background: rgba(34, 211, 238, 0.14); border-color: var(--cyan); color: var(--cyan); }
+.form-error { font-size: 0.88rem; color: #fda4af; background: rgba(244, 63, 94, 0.1); border: 1px solid rgba(244, 63, 94, 0.35); border-radius: 12px; padding: 10px 14px; }
+.btn[disabled] { opacity: 0.7; cursor: wait; transform: none; }
 .sent { text-align: center; padding: 50px 10px; display: grid; justify-items: center; gap: 12px; }
 .sent svg { color: var(--green); }
 .sent p { color: var(--muted); margin-bottom: 10px; }

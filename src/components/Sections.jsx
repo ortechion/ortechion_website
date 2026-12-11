@@ -379,11 +379,47 @@ export function Testimonials() {
 }
 
 /* ---------------- Contact / CTA ---------------- */
+const BOOKING_ENDPOINT = 'https://formsubmit.co/ajax/info@ortechion.com';
+
 export function Contact() {
   const [sent, setSent] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState('');
   const interests = ['ERP Implementation', 'Custom Modules', 'Mobile App', 'Integrations', 'Migration', 'Support'];
   const [picked, setPicked] = useState(['ERP Implementation']);
   const toggle = (x) => setPicked((p) => (p.includes(x) ? p.filter((y) => y !== x) : [...p, x]));
+
+  // The site is static, so bookings are emailed to the inbox through FormSubmit (no backend needed).
+  const submit = async (e) => {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    if (f.get('_honey')) { setSent(true); return; } // bot filled the hidden field — pretend success
+    setSending(true);
+    setError('');
+    try {
+      const res = await fetch(BOOKING_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          _subject: 'New demo request — ortechion.com',
+          _template: 'table',
+          name: f.get('name'),
+          company: f.get('company') || '-',
+          email: f.get('email'),
+          phone: f.get('phone') || '-',
+          interested_in: picked.join(', ') || '-',
+          project: f.get('project') || '-',
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.success === false || data.success === 'false') throw new Error(data.message || 'failed');
+      setSent(true);
+    } catch {
+      setError('Sorry, we couldn’t send your request. Please try again or email us directly at info@ortechion.com.');
+    } finally {
+      setSending(false);
+    }
+  };
 
   return (
     <section className="section contact" id="contact">
@@ -407,7 +443,7 @@ export function Contact() {
             ))}
           </motion.ul>
           <motion.div className="contact-lines" variants={fadeUp} custom={4}>
-            <a href="mailto:hello@ortechion.com"><Mail size={18} /> hello@ortechion.com</a>
+            <a href="mailto:info@ortechion.com"><Mail size={18} /> info@ortechion.com</a>
           </motion.div>
         </motion.div>
 
@@ -430,16 +466,17 @@ export function Contact() {
               <motion.form
                 key="form"
                 exit={{ opacity: 0, scale: 0.95 }}
-                onSubmit={(e) => { e.preventDefault(); setSent(true); }}
+                onSubmit={submit}
               >
                 <h3>Request a free demo</h3>
+                <input type="text" name="_honey" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ display: 'none' }} />
                 <div className="field-row">
-                  <label className="field"><span>Full name</span><input required placeholder="Jane Cooper" /></label>
-                  <label className="field"><span>Company</span><input placeholder="Acme Inc." /></label>
+                  <label className="field"><span>Full name</span><input name="name" required placeholder="Jane Cooper" /></label>
+                  <label className="field"><span>Company</span><input name="company" placeholder="Acme Inc." /></label>
                 </div>
                 <div className="field-row">
-                  <label className="field"><span>Work email</span><input required type="email" placeholder="jane@acme.com" /></label>
-                  <label className="field"><span>Phone</span><input type="tel" placeholder="+1 555 000 0000" /></label>
+                  <label className="field"><span>Work email</span><input name="email" required type="email" placeholder="jane@acme.com" /></label>
+                  <label className="field"><span>Phone</span><input name="phone" type="tel" placeholder="+1 555 000 0000" /></label>
                 </div>
                 <div className="field">
                   <span>I’m interested in</span>
@@ -451,9 +488,10 @@ export function Contact() {
                     ))}
                   </div>
                 </div>
-                <label className="field"><span>Tell us about your project</span><textarea rows={3} placeholder="Number of users, current software, goals…" /></label>
-                <button className="btn btn-primary btn-lg btn-block" type="submit">
-                  Book my consultation <Send size={17} />
+                <label className="field"><span>Tell us about your project</span><textarea name="project" rows={3} placeholder="Number of users, current software, goals…" /></label>
+                {error && <p className="form-error" role="alert">{error}</p>}
+                <button className="btn btn-primary btn-lg btn-block" type="submit" disabled={sending}>
+                  {sending ? 'Sending…' : <>Book my consultation <Send size={17} /></>}
                 </button>
               </motion.form>
             )}
